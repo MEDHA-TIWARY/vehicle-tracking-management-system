@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Vehicle Tracking System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        color: #333;
+        font-size: 2rem;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background-color: #c8e6c9;
+        color: #2e7d32;
+    }
+
+    .status-inactive {
+        background-color: #ffccbc;
+        color: #d84315;
+    }
+
+    .status-pending {
+        background-color: #fff9c4;
+        color: #f57f17;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .btn-delete {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background-color: #da190b;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #999;
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .add-btn {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+
+    .add-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Reports</h1>
+    <a href="{{ url_for('add_report') }}" class="add-btn">+ Generate Report</a>
+</div>
+
+{% if reports %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Report ID</th>
+                <th>Report Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td>{{ report.report_id }}</td>
+                <td>{{ report.report_date }}</td>
+                <td>
+                    {% if report.status.lower() == 'active' %}
+                        <span class="status-badge status-active">{{ report.status }}</span>
+                    {% elif report.status.lower() == 'inactive' %}
+                        <span class="status-badge status-inactive">{{ report.status }}</span>
+                    {% else %}
+                        <span class="status-badge status-pending">{{ report.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('delete_report', report_id=report.report_id) }}" class="action-btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-container">
+    <div class="empty-state">
+        <p>No reports found</p>
+        <a href="{{ url_for('add_report') }}" class="add-btn">+ Generate First Report</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
